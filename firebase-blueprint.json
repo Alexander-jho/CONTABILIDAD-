@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A food product in the inventory",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "unitType": { "type": "string", "enum": ["kg", "unit"] },
+        "salePrice": { "type": "number" },
+        "cost": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "type": { "type": "string", "enum": ["normal", "production"] },
+        "currentStock": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "unitType", "salePrice", "status", "type"]
+    },
+    "Purchase": {
+      "title": "Purchase",
+      "description": "Incoming stock from a supplier",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "type": "string" },
+        "supplier": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "items": { "type": "array" },
+        "paymentType": { "type": "string", "enum": ["cash", "credit"] },
+        "total": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Outgoing products to a customer",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "type": "string" },
+        "client": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "items": { "type": "array" },
+        "total": { "type": "number" },
+        "profit": { "type": "number" },
+        "paymentType": { "type": "string", "enum": ["cash", "credit"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Production": {
+      "title": "Production",
+      "description": "Converting a base product into multiple parts",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date-time" },
+        "baseProductId": { "type": "string" },
+        "baseQuantity": { "type": "number" },
+        "generatedProducts": { "type": "array" },
+        "totalCost": { "type": "number" }
+      }
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Cash flow entry or exit",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date-time" },
+        "type": { "type": "string", "enum": ["entry", "exit"] },
+        "amount": { "type": "number" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "referenceId": { "type": "string" }
+      }
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "Staff member",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "balance": { "type": "number" }
+      }
+    }
+  },
+  "firestore": {
+    "products": { "schema": "Product", "description": "Global product list" },
+    "purchases": { "schema": "Purchase", "description": "Purchase history" },
+    "sales": { "schema": "Sale", "description": "Sales history" },
+    "production": { "schema": "Production", "description": "Splitting products" },
+    "transactions": { "schema": "Transaction", "description": "Cash flow" },
+    "employees": { "schema": "Employee", "description": "Employee list" },
+    "counters": { "schema": "object", "description": "Sequence numbers" }
+  }
+}
