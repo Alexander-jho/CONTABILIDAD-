@@ -16,6 +16,7 @@ export default function Sales() {
   const [client, setClient] = useState("");
   const [paymentType, setPaymentType] = useState<PaymentType>("cash");
   const [items, setItems] = useState<SaleItem[]>([]);
+  const [discount, setDiscount] = useState(0);
   
   // Selection State
   const [selectedProductId, setSelectedProductId] = useState("");
@@ -55,7 +56,8 @@ export default function Sales() {
   };
 
   const total = items.reduce((acc, item) => acc + (item.quantity * item.price), 0);
-  const totalProfit = items.reduce((acc, item) => acc + (item.quantity * (item.price - item.costAtSale)), 0);
+  const netTotal = Math.max(0, total - discount);
+  const totalProfit = items.reduce((acc, item) => acc + (item.quantity * (item.price - item.costAtSale)), 0) - discount;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -67,12 +69,15 @@ export default function Sales() {
         date: new Date(date),
         items,
         total,
+        discount,
+        netTotal,
         profit: totalProfit,
         paymentType,
       });
       setIsModalOpen(false);
       setItems([]);
       setClient("");
+      setDiscount(0);
     } catch (error) {
       console.error(error);
       alert("Error al registrar venta");
@@ -237,14 +242,32 @@ export default function Sales() {
             </div>
           </div>
 
-          <div className="bg-orange-50 p-4 rounded-xl flex justify-between items-end border border-orange-100">
-            <div>
-              <p className="text-[10px] text-orange-600 font-black uppercase tracking-widest leading-none mb-1">Total</p>
-              <p className="text-3xl font-black text-slate-900 leading-none">{formatCurrency(total)}</p>
+          <div className="bg-orange-50 p-4 rounded-xl space-y-3 border border-orange-100">
+            <div className="flex justify-between items-end">
+              <div>
+                <p className="text-[10px] text-orange-600 font-black uppercase tracking-widest leading-none mb-1">Subtotal</p>
+                <p className="text-xl font-bold text-slate-600 leading-none">{formatCurrency(total)}</p>
+              </div>
+              <div className="w-1/3">
+                <label className="block text-[10px] font-black text-orange-600 uppercase tracking-widest mb-1">Descuento</label>
+                <input 
+                  type="number"
+                  className="w-full px-3 py-1.5 rounded-lg border border-orange-200 bg-white text-sm font-bold text-rose-600"
+                  value={discount || ""}
+                  onChange={(e) => setDiscount(Number(e.target.value))}
+                />
+              </div>
             </div>
-            <div className="text-right">
-              <p className="text-[10px] text-emerald-600 font-black uppercase tracking-widest leading-none mb-1">Utilidad Estimada</p>
-              <p className="text-lg font-bold text-emerald-600 leading-none">{formatCurrency(totalProfit)}</p>
+            
+            <div className="flex justify-between items-end pt-2 border-t border-orange-200">
+              <div>
+                <p className="text-[10px] text-orange-600 font-black uppercase tracking-widest leading-none mb-1">Total Neto</p>
+                <p className="text-3xl font-black text-slate-900 leading-none">{formatCurrency(netTotal)}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[10px] text-emerald-600 font-black uppercase tracking-widest leading-none mb-1">Utilidad Final</p>
+                <p className="text-lg font-bold text-emerald-600 leading-none">{formatCurrency(totalProfit)}</p>
+              </div>
             </div>
           </div>
 

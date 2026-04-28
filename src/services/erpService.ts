@@ -27,7 +27,8 @@ import {
   Employee, 
   EmployeeAdvance,
   PurchaseItem,
-  SaleItem
+  SaleItem,
+  UserProfile
 } from "../types";
 
 // --- HELPERS ---
@@ -155,13 +156,13 @@ export const SaleService = {
       });
     });
 
-    // Create financial transaction
+    // Create financial transaction with netTotal
     const txRef = doc(collection(db, "transactions"));
     batch.set(txRef, {
       date: sale.date,
       type: 'entry',
-      amount: sale.total,
-      description: `Venta ${invoiceNumber} - ${sale.client}`,
+      amount: sale.netTotal,
+      description: `Venta ${invoiceNumber} - ${sale.client}${sale.discount > 0 ? ' (Dscto aplicado)' : ''}`,
       category: 'Venta',
       referenceId: saleRef.id,
       createdAt: serverTimestamp()
@@ -280,5 +281,26 @@ export const EmployeeService = {
     });
 
     await batch.commit();
+  }
+};
+
+// --- USER SERVICE ---
+export const UserService = {
+  async getProfile(uid: string) {
+    const docRef = doc(db, "users", uid);
+    const docSnap = await getDoc(docRef);
+    if (docSnap.exists()) return docSnap.data() as UserProfile;
+    return null;
+  },
+
+  async createProfile(profile: UserProfile) {
+    await setDoc(doc(db, "users", profile.uid), profile);
+  },
+
+  subscribeEmployees(callback: (users: UserProfile[]) => void) {
+    const q = query(collection(db, "users"), where("role", "==", "employee"));
+    return onSnapshot(q, (snapshot) => {
+      callback(snapshot.docs.map(d => d.data() as UserProfile));
+    });
   }
 };

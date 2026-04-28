@@ -49,9 +49,19 @@ export interface Sale {
   date: any;
   items: SaleItem[];
   total: number;
+  discount: number; // New field
+  netTotal: number; // Final amount after discount
   profit: number;
   paymentType: PaymentType;
   createdAt: any;
+  createdBy?: string;
+}
+
+export interface UserProfile {
+  uid: string;
+  email: string;
+  role: 'admin' | 'employee';
+  name: string;
 }
 
 export interface Production {

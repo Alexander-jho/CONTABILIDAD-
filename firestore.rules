@@ -8,37 +8,46 @@ service cloud.firestore {
 
     // Helper functions
     function isSignedIn() { return request.auth != null; }
-    function isValidId(id) { return id is string && id.size() <= 128; }
+    function isAdmin() { return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'; }
+    function isEmployee() { return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'employee'; }
 
-    // ERP is internal, no login requested but system is configured for it.
-    // Given the prompt "NO debe tener login ni autenticación", we allow access.
-    // However, for the sake of secure setup while maintaining requested simplicity:
-    // We will allow all for now, but usually we'd restrict to specific domains or IPs.
-    // In AI Studio, we can't easily restrict by IP.
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      // Admin can create users, bootstrap allows self-create for first admin
+      allow write: if isAdmin() || (request.auth.uid == userId && !exists(/databases/$(database)/documents/users/$(userId)));
+    }
+
+    match /pending_registrations/{id} {
+      allow create: if isAdmin();
+      allow read, delete: if isAdmin();
+    }
     
     match /products/{productId} {
-      allow read, write: if true;
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
     }
     match /purchases/{purchaseId} {
-      allow read, write: if true;
+      allow read, write: if isAdmin();
     }
     match /sales/{saleId} {
-      allow read, write: if true;
+      allow read: if isAdmin();
+      allow create: if isSignedIn(); // Both admin and employees can sell
     }
     match /production/{prodId} {
-      allow read, write: if true;
+      allow read, write: if isAdmin();
     }
     match /transactions/{txId} {
-      allow read, write: if true;
+      allow read: if isAdmin();
+      allow create: if isSignedIn(); // Sales create transactions
     }
     match /employees/{empId} {
-      allow read, write: if true;
+      allow read, write: if isAdmin();
     }
     match /counters/{counterId} {
-      allow read, write: if true;
+      allow read, write: if isSignedIn();
     }
     match /employeeAdvances/{advId} {
-      allow read, write: if true;
+      allow read, write: if isAdmin();
     }
   }
 }
